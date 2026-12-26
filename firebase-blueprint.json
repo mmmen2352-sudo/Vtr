@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "StoreProfile": {
+      "title": "StoreProfile",
+      "description": "Retail store profile and currency/tax settings owned by a signed-in merchant.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "storeName": { "type": "string", "description": "Display name of the retail store." },
+        "ownerName": { "type": "string", "description": "Optional owner display name." },
+        "currencySymbol": { "type": "string", "description": "Currency symbol such as $, €, £, Ks." },
+        "lowStockDefault": { "type": "integer", "description": "Default reorder alert threshold." },
+        "taxRatePercent": { "type": "number", "description": "Default sales tax percentage (0-50)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "storeName", "currencySymbol", "lowStockDefault", "taxRatePercent", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "An inventory item stocked by the retail store.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Product display name." },
+        "sku": { "type": "string", "description": "Optional SKU or barcode string." },
+        "category": { "type": "string", "description": "Store category label." },
+        "quantity": { "type": "integer", "description": "Current on-hand stock count." },
+        "lowStockThreshold": { "type": "integer", "description": "Threshold at or below which low-stock alert triggers." },
+        "unitPrice": { "type": "number", "description": "Retail selling price per unit." },
+        "costPrice": { "type": "number", "description": "Wholesale cost price per unit." },
+        "supplier": { "type": "string", "description": "Optional supplier name." },
+        "unitLabel": { "type": "string", "description": "Unit label such as pcs, box, bag, bottle." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "category", "quantity", "lowStockThreshold", "unitPrice", "costPrice", "unitLabel", "createdAt", "updatedAt"]
+    },
+    "SaleRecord": {
+      "title": "SaleRecord",
+      "description": "A recorded point-of-sale transaction for an inventory item or manual quick sale.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "productId": { "type": "string", "description": "Referenced product document ID or 'manual'." },
+        "productName": { "type": "string", "description": "Snapshot of product name at time of sale." },
+        "quantitySold": { "type": "integer", "description": "Number of units sold." },
+        "unitPrice": { "type": "number", "description": "Unit selling price at time of sale." },
+        "unitCost": { "type": "number", "description": "Unit wholesale cost at time of sale." },
+        "totalAmount": { "type": "number", "description": "Total revenue from this sale." },
+        "totalProfit": { "type": "number", "description": "Gross profit (revenue minus cost)." },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "CARD", "TRANSFER", "OTHER"] },
+        "note": { "type": "string", "description": "Optional transaction note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "productId", "productName", "quantitySold", "unitPrice", "unitCost", "totalAmount", "totalProfit", "paymentMethod", "createdAt", "updatedAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "An operating expense logged for the retail store.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Short expense description." },
+        "category": { "type": "string", "enum": ["RESTOCK", "RENT", "UTILITIES", "PAYROLL", "MARKETING", "OTHER"] },
+        "amount": { "type": "number", "description": "Expense dollar amount (> 0)." },
+        "note": { "type": "string", "description": "Optional expense note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "category", "amount", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock adjustment ledger entry tracking inventory changes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "productId": { "type": "string", "description": "Referenced product document ID." },
+        "productName": { "type": "string", "description": "Product display name snapshot." },
+        "delta": { "type": "integer", "description": "Signed quantity change." },
+        "newQuantity": { "type": "integer", "description": "Resulting on-hand stock after change." },
+        "reason": { "type": "string", "enum": ["RESTOCK", "SALE", "RETURN", "ADJUSTMENT", "DAMAGED", "INITIAL"] },
+        "note": { "type": "string", "description": "Optional note describing the movement." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "productId", "productName", "delta", "newQuantity", "reason", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StoreProfile" },
+      "description": "Store profile and preferences scoped to the authenticated merchant."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Inventory items belonging to the merchant."
+    },
+    "/users/{userId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/SaleRecord" },
+      "description": "Sales transactions recorded by the merchant."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "Operating expenses recorded by the merchant."
+    },
+    "/users/{userId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Immutable audit ledger of stock changes."
+    }
+  }
+}

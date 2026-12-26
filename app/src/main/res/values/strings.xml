@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">ShelfLedger</string>
+    <string name="auth_tagline">Small Retail Business Manager</string>
+    <string name="auth_headline">Every shelf, sale, and margin in one place.</string>
+    <string name="auth_description">Track stock levels, catch low-stock items early, ring up quick sales, and monitor monthly store profit from your phone.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_footer_note">Your store data stays private and synced to your Google account.</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_store">Store</string>
+</resources>

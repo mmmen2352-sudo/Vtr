@@ -1,0 +1,8 @@
+{
+  "name": "MaMa `s Ledger",
+  "description": "Business manager and inventory tracker for small retail stores with stock alerts, quick sales recording, expense tracking, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
